@@ -1047,13 +1047,24 @@ pub(crate) fn build_inline_layout_into(
             .and_then(|parent_id| nodes[parent_id].primary_styles())
     });
 
-    let parley_style = root_node_style
+    let mut parley_style = root_node_style
         .as_ref()
         .map(|s| stylo_to_parley::style(inline_context_root_node_id, s))
         .unwrap_or_else(|| parley::TextStyle {
             white_space_collapse: WhiteSpaceCollapse::Collapse,
             ..Default::default()
         });
+    // Tab stops. Spans use the root's space advance for a numeric tab-size (the font context is
+    // borrowed by the builder below).
+    let space_advance = root_node_style
+        .as_deref()
+        .and_then(|s| {
+            crate::font_metrics::space_advance(font_ctx, s.get_font(), s.get_font().font_size.used_size.0.px())
+        })
+        .unwrap_or(0.0);
+    if let Some(s) = root_node_style.as_deref() {
+        parley_style.tab_size = stylo_to_parley::tab_size(s, space_advance);
+    }
 
     // Create a parley tree builder
     let mut builder = layout_ctx.tree_builder(font_ctx, scale, true, &parley_style);
@@ -1105,6 +1116,7 @@ pub(crate) fn build_inline_layout_into(
             nodes,
             before_id,
             &text_transform,
+            space_advance,
         );
     }
     for child_id in root_node.children.iter().copied() {
@@ -1114,6 +1126,7 @@ pub(crate) fn build_inline_layout_into(
             nodes,
             child_id,
             &text_transform,
+            space_advance,
         );
     }
     if let Some(after_id) = root_node.after() {
@@ -1123,6 +1136,7 @@ pub(crate) fn build_inline_layout_into(
             nodes,
             after_id,
             &text_transform,
+            space_advance,
         );
     }
 
@@ -1135,6 +1149,7 @@ pub(crate) fn build_inline_layout_into(
         nodes: &crate::NodeTree,
         node_id: NodeId,
         parent_text_transform: &CaseTransform,
+        space_advance: f32,
     ) {
         let node = &nodes[node_id];
 
@@ -1197,6 +1212,7 @@ pub(crate) fn build_inline_layout_into(
                                 nodes,
                                 child_id,
                                 &text_transform,
+                                space_advance,
                             );
                         }
                         builder.pop_style_span();
@@ -1237,7 +1253,11 @@ pub(crate) fn build_inline_layout_into(
                             // node.remove_damage(CONSTRUCT_DESCENDENT | CONSTRUCT_FC | CONSTRUCT_BOX);
                             let style = node
                                 .primary_styles()
-                                .map(|s| stylo_to_parley::style(node.id, &s))
+                                .map(|s| {
+                                    let mut t = stylo_to_parley::style(node.id, &s);
+                                    t.tab_size = stylo_to_parley::tab_size(&s, space_advance);
+                                    t
+                                })
                                 .unwrap_or_else(|| parley::TextStyle {
                                     white_space_collapse: WhiteSpaceCollapse::Collapse,
                                     ..Default::default()
@@ -1252,6 +1272,7 @@ pub(crate) fn build_inline_layout_into(
                                     nodes,
                                     before_id,
                                     &text_transform,
+                                    space_advance,
                                 );
                             }
 
@@ -1262,6 +1283,7 @@ pub(crate) fn build_inline_layout_into(
                                     nodes,
                                     child_id,
                                     &text_transform,
+                                    space_advance,
                                 );
                             }
                             if let Some(after_id) = node.after() {
@@ -1271,6 +1293,7 @@ pub(crate) fn build_inline_layout_into(
                                     nodes,
                                     after_id,
                                     &text_transform,
+                                    space_advance,
                                 );
                             }
 

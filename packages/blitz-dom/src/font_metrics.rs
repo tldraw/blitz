@@ -175,3 +175,35 @@ impl FontMetricsProvider for BlitzFontMetricsProvider {
         style::values::computed::Length::from(Au::from_f32_px(size))
     }
 }
+
+/// The advance of U+0020 in the first font of `font_styles` that has it, in CSS px.
+/// CSS `tab-size: <number>` is that many of these (plus letter- and word-spacing).
+pub(crate) fn space_advance(font_ctx: &mut FontContext, font_styles: &FontStyles, font_size: f32) -> Option<f32> {
+    use parley::fontique::{QueryFont, QueryStatus};
+    use skrifa::instance::{LocationRef, Size};
+    use skrifa::metrics::{GlyphMetrics, Metrics};
+
+    let variations = stylo_to_parley::font_variations(&font_styles.font_variation_settings);
+    let mut query = query_for_font_styles(font_ctx, font_styles);
+    let mut found: Option<QueryFont> = None;
+    query.matches_with(|q: &QueryFont| match skrifa::FontRef::from_index(q.blob.as_ref(), q.index) {
+        Ok(f) if f.charmap().map(' ').is_some() => {
+            found = Some(q.clone());
+            QueryStatus::Stop
+        }
+        _ => QueryStatus::Continue,
+    });
+    let font = found?;
+    let font_ref = skrifa::FontRef::from_index(font.blob.as_ref(), font.index).ok()?;
+    let location = font_ref.axes().location(
+        variations.iter().map(|v| (skrifa::Tag::from_be_bytes(v.tag.to_bytes()), v.value)),
+    );
+    let location_ref = LocationRef::from(&location);
+    let upem = Metrics::new(&font_ref, Size::unscaled(), location_ref).units_per_em;
+    if upem == 0 {
+        return None;
+    }
+    let glyph = Charmap::new(&font_ref).map(' ')?;
+    let advance = GlyphMetrics::new(&font_ref, Size::unscaled(), location_ref).advance_width(glyph)?;
+    Some(advance * (font_size / upem as f32))
+}
