@@ -62,6 +62,8 @@ pub(crate) fn build_inline_layout_into(
         text_transform,
         std::mem::take(&mut text_layout.text),
     );
+    // Break lines where Chromium does (e.g. inside URLs), not only where UAX #14 allows.
+    builder.set_line_break_override(Some(parley::CHROMIUM_LINE_BREAK_OVERRIDE));
     if let Some(style) = root_node_style.as_deref() {
         builder.set_base_direction(stylo_to_parley::base_direction(
             style.clone_direction(),

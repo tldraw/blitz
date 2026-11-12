@@ -101,6 +101,8 @@ fn node_list_item_child(
                 CaseTransform::NONE,
                 String::new(),
             );
+            builder.set_line_break_override(Some(parley::CHROMIUM_LINE_BREAK_OVERRIDE));
+
             match &marker {
                 Marker::Char(char) => {
                     let mut buf = [0u8; 4];
