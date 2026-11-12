@@ -396,7 +396,9 @@ impl LayoutPassState<'_> {
         };
 
         // Update inline boxes
-        for ibox in inline_layout.layout.inline_boxes_mut() {
+        // Parley edits inline boxes by index, so size copies of them and write them back.
+        let mut boxes: Vec<parley::InlineBox> = inline_layout.layout.inline_boxes().cloned().collect();
+        for ibox in boxes.iter_mut() {
             let style = self.child_layout_style(&self.nodes[NodeId::from_u64(ibox.id)]);
             let margin = style
                 .margin()
@@ -477,6 +479,9 @@ impl LayoutPassState<'_> {
                     (margin_box_height.max(0.0) * scale).min(f32::MAX)
                 };
             }
+        }
+        for (i, b) in boxes.into_iter().enumerate() {
+            inline_layout.layout.edit_inline_box(i, |ibox| *ibox = b);
         }
 
         let text_indent = self.nodes[node_id]

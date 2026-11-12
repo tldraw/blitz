@@ -497,6 +497,7 @@ pub(crate) fn style(
         vertical_align,
         word_spacing,
         letter_spacing,
+        tab_size: parley::TabSize::default(),
         text_wrap_mode,
         white_space_collapse: white_space_collapse(itext_styles.white_space_collapse),
         overflow_wrap,
