@@ -41,13 +41,28 @@ pub(crate) fn build_inline_layout_into(
             .and_then(|parent_id| nodes[parent_id].primary_styles())
     });
 
-    let parley_style = root_node_style
+    let mut parley_style = root_node_style
         .as_ref()
         .map(|s| stylo_to_parley::style(inline_context_root_node_id, s))
         .unwrap_or_else(|| parley::TextStyle {
             white_space_collapse: WhiteSpaceCollapse::Collapse,
             ..Default::default()
         });
+    // Tab stops. Spans use the root's space advance for a numeric tab-size (the font context is
+    // borrowed by the builder below).
+    let space_advance = root_node_style
+        .as_deref()
+        .and_then(|s| {
+            crate::text::parley::document::space_advance(
+                font_ctx,
+                s.get_font(),
+                s.get_font().font_size.used_size.0.px(),
+            )
+        })
+        .unwrap_or(0.0);
+    if let Some(s) = root_node_style.as_deref() {
+        parley_style.tab_size = stylo_to_parley::tab_size(s, space_advance);
+    }
 
     let text_transform = root_node_style
         .as_deref()
@@ -101,7 +116,7 @@ pub(crate) fn build_inline_layout_into(
     let boxes = &mut text_layout.boxes;
     boxes.clear();
 
-    build_inline_children(&mut builder, boxes, nodes, root_node);
+    build_inline_children(&mut builder, boxes, nodes, root_node, space_advance);
 
     let (text, offset_map) = builder.build_into(&mut text_layout.layout);
     text_layout.text = text;
@@ -113,15 +128,16 @@ pub(crate) fn build_inline_layout_into(
         boxes: &mut Vec<InlineLayoutBox>,
         nodes: &crate::NodeTree,
         node: &crate::Node,
+        space_advance: f32,
     ) {
         if let Some(before_id) = node.before() {
-            build_inline_layout_recursive(builder, boxes, nodes, before_id);
+            build_inline_layout_recursive(builder, boxes, nodes, before_id, space_advance);
         }
         for &child_id in node.children.iter() {
-            build_inline_layout_recursive(builder, boxes, nodes, child_id);
+            build_inline_layout_recursive(builder, boxes, nodes, child_id, space_advance);
         }
         if let Some(after_id) = node.after() {
-            build_inline_layout_recursive(builder, boxes, nodes, after_id);
+            build_inline_layout_recursive(builder, boxes, nodes, after_id, space_advance);
         }
     }
 
@@ -130,6 +146,7 @@ pub(crate) fn build_inline_layout_into(
         boxes: &mut Vec<InlineLayoutBox>,
         nodes: &crate::NodeTree,
         node_id: NodeId,
+        space_advance: f32,
     ) {
         let node = &nodes[node_id];
 
@@ -171,7 +188,7 @@ pub(crate) fn build_inline_layout_into(
                         });
                         builder
                             .push_modified_span(properties.into_iter().flatten(), text_transform);
-                        build_inline_children(builder, boxes, nodes, node);
+                        build_inline_children(builder, boxes, nodes, node, space_advance);
                         builder.pop_span();
                     }
                     (DisplayOutside::Inline, DisplayInside::Flow)
@@ -185,13 +202,17 @@ pub(crate) fn build_inline_layout_into(
                             || node.after().is_some()
                         {
                             let style = style
-                                .map(|s| stylo_to_parley::style(node.id, s))
+                                .map(|s| {
+                                    let mut t = stylo_to_parley::style(node.id, s);
+                                    t.tab_size = stylo_to_parley::tab_size(s, space_advance);
+                                    t
+                                })
                                 .unwrap_or_else(|| parley::TextStyle {
                                     white_space_collapse: WhiteSpaceCollapse::Collapse,
                                     ..Default::default()
                                 });
                             builder.push_span(style, text_transform);
-                            build_inline_children(builder, boxes, nodes, node);
+                            build_inline_children(builder, boxes, nodes, node, space_advance);
                             builder.pop_span();
                         }
                     }
