@@ -596,8 +596,10 @@ impl LayoutPassState<'_> {
                     AvailableSpace::Definite(limit) => (limit * scale)
                         .min(max_content_width + float_width)
                         .max(min_content_width),
-                }
-                .ceil();
+                };
+                // Round up to Chromium's layout unit (1/64 px), not to a whole pixel, so widths
+                // match what a browser reports for the same content.
+                let computed_width = (computed_width * 64.0).ceil() / 64.0;
 
                 let style_width = node_size.width.map(|w| w * scale);
                 let min_width = node_min_size.width.map(|w| w * scale);
@@ -640,7 +642,7 @@ impl LayoutPassState<'_> {
                 .inline_layout_data = Some(inline_layout);
 
             let measured_size = inputs.known_dimensions.unwrap_or(taffy::Size {
-                width: width.ceil() / scale,
+                width: (width * 64.0).ceil() / 64.0 / scale,
                 // Height is ignored if RequestedAxis if Horizontal
                 height: 0.0,
             });
