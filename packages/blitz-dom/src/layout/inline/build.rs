@@ -51,6 +51,8 @@ pub(crate) fn build_inline_layout_into(
 
     // Create a parley style run builder
     let mut builder = layout_ctx.style_run_builder(font_ctx, scale, true);
+    // Break lines where Chromium does (e.g. inside URLs), not only where UAX #14 allows.
+    builder.set_line_break_override(Some(parley::CHROMIUM_LINE_BREAK_OVERRIDE));
     let root_style_index = builder.push_style(parley_style, None);
     let root_span = StyleSpan {
         index: root_style_index,
