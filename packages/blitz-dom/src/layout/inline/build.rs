@@ -41,13 +41,28 @@ pub(crate) fn build_inline_layout_into(
             .and_then(|parent_id| nodes[parent_id].primary_styles())
     });
 
-    let parley_style = root_node_style
+    let mut parley_style = root_node_style
         .as_ref()
         .map(|s| stylo_to_parley::style(inline_context_root_node_id, s))
         .unwrap_or_else(|| parley::TextStyle {
             white_space_collapse: WhiteSpaceCollapse::Collapse,
             ..Default::default()
         });
+    // Tab stops. Spans use the root's space advance for a numeric tab-size (the font context is
+    // borrowed by the builder below).
+    let space_advance = root_node_style
+        .as_deref()
+        .and_then(|s| {
+            crate::text::parley::document::space_advance(
+                font_ctx,
+                s.get_font(),
+                s.get_font().font_size.used_size.0.px(),
+            )
+        })
+        .unwrap_or(0.0);
+    if let Some(s) = root_node_style.as_deref() {
+        parley_style.tab_size = stylo_to_parley::tab_size(s, space_advance);
+    }
 
     // Create a parley style run builder
     let mut builder = layout_ctx.style_run_builder(font_ctx, scale, true);
@@ -128,6 +143,7 @@ pub(crate) fn build_inline_layout_into(
             root_span,
             &text_transform,
             root_white_space,
+            space_advance,
         );
     }
     for child_id in root_node.children.iter().copied() {
@@ -141,6 +157,7 @@ pub(crate) fn build_inline_layout_into(
             root_span,
             &text_transform,
             root_white_space,
+            space_advance,
         );
     }
     if let Some(after_id) = root_node.after() {
@@ -154,6 +171,7 @@ pub(crate) fn build_inline_layout_into(
             root_span,
             &text_transform,
             root_white_space,
+            space_advance,
         );
     }
 
@@ -180,6 +198,7 @@ pub(crate) fn build_inline_layout_into(
         parent_span: StyleSpan,
         parent_text_transform: &CaseTransform,
         parent_white_space: WhiteSpace,
+        space_advance: f32,
     ) {
         let node = &nodes[node_id];
 
@@ -238,6 +257,7 @@ pub(crate) fn build_inline_layout_into(
                                 child_span,
                                 &text_transform,
                                 white_space,
+                                space_advance,
                             );
                         }
                         for child_id in node.children.iter().copied() {
@@ -252,6 +272,7 @@ pub(crate) fn build_inline_layout_into(
                                 child_span,
                                 &text_transform,
                                 white_space,
+                                space_advance,
                             );
                         }
                         if let Some(after_id) = node.after() {
@@ -265,6 +286,7 @@ pub(crate) fn build_inline_layout_into(
                                 child_span,
                                 &text_transform,
                                 white_space,
+                                space_advance,
                             );
                         }
                     }
@@ -283,7 +305,11 @@ pub(crate) fn build_inline_layout_into(
                             // node.remove_damage(CONSTRUCT_DESCENDENT | CONSTRUCT_FC | CONSTRUCT_BOX);
                             let style = node
                                 .primary_styles()
-                                .map(|s| stylo_to_parley::style(node.id, &s))
+                                .map(|s| {
+                                    let mut t = stylo_to_parley::style(node.id, &s);
+                                    t.tab_size = stylo_to_parley::tab_size(&s, space_advance);
+                                    t
+                                })
                                 .unwrap_or_else(|| parley::TextStyle {
                                     white_space_collapse: WhiteSpaceCollapse::Collapse,
                                     ..Default::default()
@@ -306,6 +332,7 @@ pub(crate) fn build_inline_layout_into(
                                     child_span,
                                     &text_transform,
                                     white_space,
+                                    space_advance,
                                 );
                             }
 
@@ -320,6 +347,7 @@ pub(crate) fn build_inline_layout_into(
                                     child_span,
                                     &text_transform,
                                     white_space,
+                                    space_advance,
                                 );
                             }
                             if let Some(after_id) = node.after() {
@@ -333,6 +361,7 @@ pub(crate) fn build_inline_layout_into(
                                     child_span,
                                     &text_transform,
                                     white_space,
+                                    space_advance,
                                 );
                             }
                         }

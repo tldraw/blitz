@@ -747,3 +747,20 @@ mod tests {
         assert_eq!(last_tnum.1, 0);
     }
 }
+
+/// CSS `tab-size` in px. A number counts spaces of `space_advance` (the space glyph's
+/// advance) plus letter- and word-spacing; a length is used as is.
+pub(crate) fn tab_size(style: &stylo::ComputedValues, space_advance: f32) -> parley::TabSize {
+    use style::values::generics::length::LengthOrNumber;
+    let font_size = style.get_font().font_size.used_size.0.px();
+    let itext = style.get_inherited_text();
+    let letter = itext.letter_spacing.0.resolve(Length::new(font_size)).px();
+    let word = itext.word_spacing.resolve(Length::new(font_size)).px();
+    let size = match &itext.tab_size {
+        LengthOrNumber::Number(n) => n.0 * (space_advance + letter + word),
+        LengthOrNumber::Length(l) => l.0.px(),
+    };
+    // Chromium skips to the following stop when the next one is closer than half a space
+    // (Blink `Font::TabWidth`), not Parley's default of half the font size.
+    parley::TabSize { size, skip_threshold: Some(space_advance * 0.5) }
+}
