@@ -707,6 +707,9 @@ impl LayoutPassState<'_> {
                         .min(max_content_width + float_width)
                         .max(min_content_width),
                 };
+                // Round up to Chromium's layout unit (1/64 px), so widths match what a browser
+                // reports for the same content.
+                let computed_width = (computed_width * 64.0).ceil() / 64.0;
 
                 node_size
                     .width
@@ -748,7 +751,7 @@ impl LayoutPassState<'_> {
                 .inline_layout_data = Some(inline_layout);
 
             let measured_size = inputs.known_dimensions.unwrap_or(taffy::Size {
-                width,
+                width: (width * 64.0).ceil() / 64.0,
                 // Height is ignored if RequestedAxis if Horizontal
                 height: 0.0,
             });
