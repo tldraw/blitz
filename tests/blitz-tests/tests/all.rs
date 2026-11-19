@@ -105,6 +105,7 @@ mod submit_event;
 mod svg_attr_sizing;
 mod svg_background_size;
 mod svg_text_fonts;
+mod table_border_attribute;
 mod text_geometry;
 mod text_offset_map;
 mod text_selection_anonymous_block;
