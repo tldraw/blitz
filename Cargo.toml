@@ -112,8 +112,10 @@ taffy = { version = "0.16.1", default-features = false, features = [
     "detailed_layout_info",
 ] }
 # The font value types shared by the text backends, from Parley's release
-parlance = { version = "0.1.2", default-features = false, features = ["std"] }
-parley = { version = "0.14", default-features = false, features = ["std"] }
+# Parley from tldraw/parley (branch tldraw-headless): upstream main plus tab stops
+# (linebender/parley#934). parlance comes from the same commit, so their types match.
+parlance = { git = "https://github.com/tldraw/parley", rev = "fa877015347bb288c455aef1dbc0e4a50a70a9cd", default-features = false, features = ["std"] }
+parley = { git = "https://github.com/tldraw/parley", rev = "fa877015347bb288c455aef1dbc0e4a50a70a9cd", default-features = false, features = ["std"] }
 skrifa = { version = "0.50", default-features = false, features = [
     "std",
 ] } # Should match parley and vello versions

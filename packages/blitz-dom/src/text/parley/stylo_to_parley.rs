@@ -547,6 +547,9 @@ pub(crate) fn style(
         // font_family: parley::FontFamily::Single(FontFamilyName::Generic(GenericFamily::SystemUi)),
         font_family: parley::FontFamily::List(Cow::Owned(families)),
         font_size,
+        // Set by the inline layout's builder, which knows the space advance a numeric tab-size
+        // counts in (see `tab_size`).
+        tab_size: parley::TabSize::default(),
         font_width,
         font_style,
         font_weight,
@@ -762,5 +765,8 @@ pub(crate) fn tab_size(style: &stylo::ComputedValues, space_advance: f32) -> par
     };
     // Chromium skips to the following stop when the next one is closer than half a space
     // (Blink `Font::TabWidth`), not Parley's default of half the font size.
-    parley::TabSize { size, skip_threshold: Some(space_advance * 0.5) }
+    parley::TabSize {
+        size,
+        skip_threshold: Some(space_advance * 0.5),
+    }
 }
