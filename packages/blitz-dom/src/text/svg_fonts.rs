@@ -6,8 +6,8 @@ use icu_properties::props::Script as IcuScript;
 use icu_properties::{CodePointMapData, PropertyNamesShort};
 use parley::FontContext;
 use parley::fontique::{
-    Attributes, FallbackKey, FontStyle, FontWeight, FontWidth, GenericFamily, QueryFamily,
-    QueryFont, QueryStatus, Script,
+    Attributes, FallbackKey, FontStyle, FontWeight, FontWidth, GenericFamily, QueryCandidate,
+    QueryFamily, QueryFont, QueryStatus, Script,
 };
 use svgtypes::FontFamily;
 use usvg::{Font, FontData, FontKey, FontResolver};
@@ -90,6 +90,9 @@ impl<'a> SvgFontResolver<'a> {
 
         let mut found = None;
         query.matches_with(|candidate| {
+            let QueryCandidate::Font(candidate) = candidate else {
+                return QueryStatus::Continue;
+            };
             if accept(candidate) {
                 found = Some(candidate.clone());
                 QueryStatus::Stop
