@@ -108,8 +108,9 @@ taffy = { version = "0.15", default-features = false, features = [
     "calc",
     "detailed_layout_info",
 ] }
-# Parley with tab stops (linebender/parley#934), until it is released.
-parley = { git = "https://github.com/WilliamDGH/parley", rev = "951ee6f56701f75317b4926c864d800b2ba4a88c", default-features = false, features = ["std"] }
+# Parley with tab stops (linebender/parley#934) and a word split across lines measured as Chromium
+# measures it: tldraw/parley, branch tldraw-headless.
+parley = { git = "https://github.com/tldraw/parley", rev = "f0db5bdee3f7d7607a4f2f7e0062684e23f7351c", default-features = false, features = ["std"] }
 skrifa = { version = "0.44", default-features = false, features = [
     "std",
 ] } # Should match parley and vello versions

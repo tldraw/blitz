@@ -3294,7 +3294,7 @@ dependencies = [
 [[package]]
 name = "fontique"
 version = "0.12.0"
-source = "git+https://github.com/WilliamDGH/parley?rev=951ee6f56701f75317b4926c864d800b2ba4a88c#951ee6f56701f75317b4926c864d800b2ba4a88c"
+source = "git+https://github.com/tldraw/parley?rev=f0db5bdee3f7d7607a4f2f7e0062684e23f7351c#f0db5bdee3f7d7607a4f2f7e0062684e23f7351c"
 dependencies = [
  "hashbrown 0.17.1",
  "linebender_resource_handle",
@@ -6048,7 +6048,7 @@ dependencies = [
 [[package]]
 name = "parlance"
 version = "0.1.1"
-source = "git+https://github.com/WilliamDGH/parley?rev=951ee6f56701f75317b4926c864d800b2ba4a88c#951ee6f56701f75317b4926c864d800b2ba4a88c"
+source = "git+https://github.com/tldraw/parley?rev=f0db5bdee3f7d7607a4f2f7e0062684e23f7351c#f0db5bdee3f7d7607a4f2f7e0062684e23f7351c"
 dependencies = [
  "bytemuck",
 ]
@@ -6056,7 +6056,7 @@ dependencies = [
 [[package]]
 name = "parley"
 version = "0.12.0"
-source = "git+https://github.com/WilliamDGH/parley?rev=951ee6f56701f75317b4926c864d800b2ba4a88c#951ee6f56701f75317b4926c864d800b2ba4a88c"
+source = "git+https://github.com/tldraw/parley?rev=f0db5bdee3f7d7607a4f2f7e0062684e23f7351c#f0db5bdee3f7d7607a4f2f7e0062684e23f7351c"
 dependencies = [
  "fontique",
  "hashbrown 0.17.1",
@@ -6069,7 +6069,7 @@ dependencies = [
 [[package]]
 name = "parley_data"
 version = "0.12.0"
-source = "git+https://github.com/WilliamDGH/parley?rev=951ee6f56701f75317b4926c864d800b2ba4a88c#951ee6f56701f75317b4926c864d800b2ba4a88c"
+source = "git+https://github.com/tldraw/parley?rev=f0db5bdee3f7d7607a4f2f7e0062684e23f7351c#f0db5bdee3f7d7607a4f2f7e0062684e23f7351c"
 dependencies = [
  "icu_collections",
  "icu_properties",
@@ -6078,12 +6078,12 @@ dependencies = [
 [[package]]
 name = "parley_emoji"
 version = "0.12.0"
-source = "git+https://github.com/WilliamDGH/parley?rev=951ee6f56701f75317b4926c864d800b2ba4a88c#951ee6f56701f75317b4926c864d800b2ba4a88c"
+source = "git+https://github.com/tldraw/parley?rev=f0db5bdee3f7d7607a4f2f7e0062684e23f7351c#f0db5bdee3f7d7607a4f2f7e0062684e23f7351c"
 
 [[package]]
 name = "parley_engine"
 version = "0.12.0"
-source = "git+https://github.com/WilliamDGH/parley?rev=951ee6f56701f75317b4926c864d800b2ba4a88c#951ee6f56701f75317b4926c864d800b2ba4a88c"
+source = "git+https://github.com/tldraw/parley?rev=f0db5bdee3f7d7607a4f2f7e0062684e23f7351c#f0db5bdee3f7d7607a4f2f7e0062684e23f7351c"
 dependencies = [
  "fontique",
  "harfrust 0.15.0",
