@@ -447,6 +447,8 @@ table[rules] {
 table[border]:where(:not([border="0"])) {
     border-width: thin;
     border-style: outset;
+    /* Grey, as in Chrome: Gecko's are the text's colour. */
+    border-color: gray;
 }
 
 table[frame] {
@@ -500,6 +502,7 @@ table[border]:where(:not([border="0"]))>td,
 table[border]:where(:not([border="0"]))>th {
     border-width: thin;
     border-style: inset;
+    border-color: gray;
 }
 
 /* collapse only if rules are really specified */
