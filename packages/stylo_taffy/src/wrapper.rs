@@ -4,9 +4,11 @@ use crate::writing_mode::WritingModeExt;
 use bitflags::bitflags;
 use convert::stylo;
 use std::ops::Deref;
+use style::computed_values::border_collapse::T as BorderCollapse;
 use style::logical_geometry::WritingMode;
 use style::properties::ComputedValues;
 use style::values::CustomIdent;
+use style::values::specified::box_::DisplayInside;
 use style::{Atom, OwnedSlice};
 use taffy::ResolveOrZero;
 
@@ -318,6 +320,13 @@ impl<T: Deref<Target = ComputedValues>> taffy::CoreStyle for TaffyStyloStyle<T> 
 
     #[inline]
     fn border(&self) -> taffy::Rect<taffy::LengthPercentage> {
+        // In the collapsed borders model a cell's borders are laid out by its table, as gutters
+        // between the cells, so the cell leaves no room for them. (`border-collapse` is inherited.)
+        if self.style.get_inherited_table().border_collapse == BorderCollapse::Collapse
+            && self.style.get_box().display.inside() == DisplayInside::TableCell
+        {
+            return taffy::Rect::ZERO.map(taffy::style_helpers::length);
+        }
         let border_styles = self.style.get_border();
         self.rect(taffy::Rect {
             left: convert::border(
