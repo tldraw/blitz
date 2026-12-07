@@ -680,6 +680,7 @@ pub(crate) fn draw_line_text_shadows(
     transform: Affine,
     options: TextPaintOptions,
     inline_root_id: NodeId,
+    cut: Option<blitz_dom::text_overflow::Cut>,
 ) {
     let line_metrics = line.metrics();
     let line_baseline = line_metrics.baseline;
@@ -751,7 +752,14 @@ pub(crate) fn draw_line_text_shadows(
 
             let shadow_transform = transform * Affine::translate(shadow.offset);
             for run in batch() {
-                draw_glyph_run(scene, &run, shadow.color, shadow_transform, options.hint);
+                draw_glyph_run(
+                    scene,
+                    &run,
+                    shadow.color,
+                    shadow_transform,
+                    options.hint,
+                    cut,
+                );
             }
             if has_decorations {
                 flush_line_decorations(
