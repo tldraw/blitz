@@ -786,11 +786,14 @@ impl LayoutPassState<'_> {
             let max_content_width = inline_layout.layout.calculate_content_widths().max;
             let fit_width = device_width.max(max_content_width);
             let rounding_error = (fit_width + pbw * scale).abs() * 8.0 * f32::EPSILON;
-            if (max_content_width - device_width).abs() <= rounding_error {
+            let fits = if (max_content_width - device_width).abs() <= rounding_error {
                 fit_width + rounding_error
             } else {
                 device_width
-            }
+            };
+            // Blink fits each line against the width plus one layout unit (1/64 px), so content
+            // that much too wide doesn't wrap (`LineBreaker::AvailableWidthToFit`).
+            fits.max(device_width + scale / 64.0)
         };
         #[cfg(feature = "floats")]
         let slack = max_advance - device_width;
@@ -871,6 +874,9 @@ impl LayoutPassState<'_> {
                             line_start_state = has_active_floats.then(|| breaker.state().clone());
                             continue;
                         }
+                        // The slack is for fitting the line, not for aligning it.
+                        let line_width = breaker.state().line_max_advance() - slack;
+                        breaker.set_prior_line_width(line_width);
                         line_bottoms[line_count_so_far % 2] = line_break_data.line_y_end;
                         line_count_so_far += 1;
 
