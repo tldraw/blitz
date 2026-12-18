@@ -579,6 +579,10 @@ impl ImageHandler {
 }
 
 impl NetHandler for ResourceHandler<ImageHandler> {
+    fn request_id(&self) -> Option<usize> {
+        Some(self.request_id)
+    }
+
     fn error(self: Box<Self>, url: String, error: String) {
         self.respond(url, Err(error));
     }

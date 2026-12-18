@@ -36,6 +36,12 @@ pub trait NetHandler: Send + Sync + 'static {
 
     /// Called when fetching fails, including HTTP error statuses and cancellation.
     fn error(self: Box<Self>, _url: String, _error: String) {}
+
+    /// The id a response to this request must carry, for a provider that gives the document its
+    /// own response instead of calling [`bytes`](Self::bytes). `None` if any id does.
+    fn request_id(&self) -> Option<usize> {
+        None
+    }
 }
 
 /// A callback which gets called every time a network request completes

@@ -1,4 +1,6 @@
 use blitz_dom::DocumentConfig;
+use blitz_dom::net::{Resource, ResourceLoadResponse};
+use blitz_dom::util::ImageType;
 use blitz_html::HtmlDocument;
 use blitz_traits::net::{Bytes, NetHandler, NetProvider, Request};
 use blitz_traits::node_id::NodeId;
@@ -109,4 +111,32 @@ fn stale_img_response_and_non_image_failure_do_not_corrupt_state() {
     doc.mutate()
         .clear_attribute(shared, QualName::new(None, ns!(), local_name!("src")));
     assert!(!has_image_data(&doc, shared));
+}
+
+#[test]
+fn a_provider_can_give_the_document_its_own_response() {
+    let net = Arc::new(ManualNetProvider::default());
+    let mut doc = HtmlDocument::from_html(
+        r#"<img id="image" src="https://example.test/image.png">"#,
+        DocumentConfig {
+            net_provider: Some(net.clone()),
+            ..Default::default()
+        },
+    );
+    let image = doc.get_element_by_id("image").unwrap();
+    let (url, handler) = net.take_all().pop().unwrap();
+
+    doc.load_resource(ResourceLoadResponse {
+        request_id: handler.request_id().unwrap(),
+        node_id: None,
+        request_url: url,
+        resolved_url: None,
+        result: Ok(Resource::Image(
+            ImageType::Image,
+            1,
+            1,
+            Arc::new(vec![0; 4]),
+        )),
+    });
+    assert!(has_image_data(&doc, image));
 }
